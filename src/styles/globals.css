@@ -1,0 +1,79 @@
+@import "tailwindcss";
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  min-width: 100%;
+  background-color: #020617;
+  color: #ffffff;
+  font-family: "Kameron", serif;
+  font-optical-sizing: auto;
+  font-kerning: normal;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.custom-toast-container {
+  z-index: 9999 !important;
+  padding: 1rem !important;
+}
+
+.Toastify__toast.custom-toast {
+  border-radius: 16px !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  border: 1px solid rgba(148, 163, 184, 0.2) !important;
+  box-shadow: 0 18px 38px rgba(2, 6, 23, 0.45) !important;
+  color: #f8fafc !important;
+  font-family: "Kameron", serif !important;
+  min-height: 68px !important;
+  margin-bottom: 0.75rem !important;
+}
+
+.Toastify__toast-body {
+  padding: 0.35rem 0.2rem !important;
+  font-size: 0.95rem !important;
+  border-radius: 20px !important;
+  -webkit-border-radius: 20px !important;
+  -moz-border-radius: 20px !important;
+  -ms-border-radius: 20px !important;
+  -o-border-radius: 20px !important;
+}
+
+.Toastify__progress-bar {
+  background: linear-gradient(90deg, #38bdf8, #818cf8) !important;
+}
+
+.Toastify__close-button {
+  color: #cbd5e1 !important;
+  opacity: 0.9 !important;
+}
+
+.Toastify__toast--success {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.96),
+    rgba(13, 148, 136, 0.95)
+  ) !important;
+}
+
+.Toastify__toast--error {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.96),
+    rgba(220, 38, 38, 0.95)
+  ) !important;
+}
+
+.Toastify__toast--warning {
+  background: linear-gradient(
+    135deg,
+    rgba(15, 23, 42, 0.96),
+    rgba(245, 158, 11, 0.95)
+  ) !important;
+}
