@@ -1,7 +1,7 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import { randomBytes, scryptSync } from "crypto";
-import clientPromise from "@/lib/mongodb";
 import { sendOtpEmail } from "@/lib/mailer";
+import clientPromise from "@/lib/mongodb";
+import { scryptSync } from "crypto";
+import type { NextApiRequest, NextApiResponse } from "next";
 
 type ResponseData = {
   message: string;

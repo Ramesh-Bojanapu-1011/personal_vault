@@ -1,9 +1,9 @@
+import Sidebar from "@/components/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useState } from "react";
-import Sidebar from "@/components/Sidebar";
 import { toast } from "react-toastify";
-import { useAuth } from "@/context/AuthContext";
 
 type IdCardEntry = {
   cardType: string;

@@ -1,45 +1,18 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
-import { ObjectId } from "mongodb";
-import clientPromise from "@/lib/mongodb";
+import {
+  decryptField,
+  encryptText
+} from "@/lib/encryption";
 import { verifyToken } from "@/lib/jwt";
+import clientPromise from "@/lib/mongodb";
+import { randomBytes } from "crypto";
+import { ObjectId } from "mongodb";
+import type { NextApiRequest, NextApiResponse } from "next";
 
 type ResponseData = {
   message: string;
   entries?: Array<Record<string, unknown>>;
   entry?: Record<string, unknown>;
 };
-
-const ENCRYPTION_KEY = Buffer.from(
-  "a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p".padEnd(32, "0").slice(0, 32),
-  "utf8",
-);
-
-function encrypt(text: string, iv: Buffer) {
-  const cipher = createCipheriv("aes-256-cbc", ENCRYPTION_KEY, iv);
-  return cipher.update(text, "utf8", "hex") + cipher.final("hex");
-}
-
-function decrypt(encrypted: string, ivHex: string | undefined) {
-  if (!ivHex) {
-    return encrypted;
-  }
-
-  const iv = Buffer.from(ivHex, "hex");
-  const decipher = createDecipheriv("aes-256-cbc", ENCRYPTION_KEY, iv);
-  return decipher.update(encrypted, "hex", "utf8") + decipher.final("utf8");
-}
-
-function decryptField(field: unknown, ivHex: string | undefined) {
-  if (typeof field !== "string") return field;
-  if (!ivHex) return field;
-
-  try {
-    return decrypt(field, ivHex);
-  } catch {
-    return field;
-  }
-}
 
 export default async function handler(
   req: NextApiRequest,
@@ -78,7 +51,6 @@ export default async function handler(
       .find({ ownerEmail: payload.email })
       .sort({ createdAt: -1 })
       .toArray();
-
     const entries = encryptedEntries.map((item) => ({
       _id: item._id,
       service: decryptField(item.service, item.iv),
@@ -103,11 +75,11 @@ export default async function handler(
     const iv = randomBytes(16);
 
     const entry = {
-      service: encrypt(service, iv),
-      username: encrypt(username, iv),
-      email: encrypt(email, iv),
-      note: note ? encrypt(note, iv) : "",
-      password: encrypt(password, iv),
+      service: encryptText(service, iv),
+      username: encryptText(username, iv),
+      email: encryptText(email, iv),
+      note: note ? encryptText(note, iv) : "",
+      password: encryptText(password, iv),
       iv: iv.toString("hex"),
       ownerEmail: payload.email,
       createdAt: new Date(),
@@ -142,11 +114,11 @@ export default async function handler(
 
     const iv = randomBytes(16);
     const update = {
-      service: encrypt(service, iv),
-      username: encrypt(username, iv),
-      email: encrypt(email, iv),
-      note: note ? encrypt(note, iv) : "",
-      password: encrypt(password, iv),
+      service: encryptText(service, iv),
+      username: encryptText(username, iv),
+      email: encryptText(email, iv),
+      note: note ? encryptText(note, iv) : "",
+      password: encryptText(password, iv),
       iv: iv.toString("hex"),
     };
 

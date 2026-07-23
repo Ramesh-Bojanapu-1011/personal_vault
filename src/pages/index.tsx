@@ -1,5 +1,5 @@
-import Head from "next/head";
 import { useAuth } from "@/context/AuthContext";
+import Head from "next/head";
 
 export default function Home() {
   const { status } = useAuth();

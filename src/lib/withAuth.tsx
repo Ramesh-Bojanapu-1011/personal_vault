@@ -1,7 +1,7 @@
-import React, { useEffect } from "react";
-import { useRouter } from "next/router";
 import LoadingScreen from "@/components/LoadingScreen";
 import { useAuth } from "@/context/AuthContext";
+import { useRouter } from "next/router";
+import React, { useEffect } from "react";
 
 export default function withAuth<P extends Record<string, unknown> = {}>(
   WrappedComponent: React.ComponentType<P>,

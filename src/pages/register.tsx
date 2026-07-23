@@ -1,6 +1,6 @@
+import { useAuth } from "@/context/AuthContext";
 import Head from "next/head";
 import Link from "next/link";
-import { useAuth } from "@/context/AuthContext";
 
 export default function Register() {
   const { status } = useAuth();

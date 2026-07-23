@@ -1,12 +1,12 @@
-import "react-toastify/dist/ReactToastify.css";
+import LoadingScreen from "@/components/LoadingScreen";
+import { AuthProvider } from "@/context/AuthContext";
+import withAuth from "@/lib/withAuth";
 import "@/styles/globals.css";
 import type { AppProps } from "next/app";
 import { useRouter } from "next/router";
-import withAuth from "@/lib/withAuth";
-import { ToastContainer } from "react-toastify";
 import { Suspense } from "react";
-import LoadingScreen from "@/components/LoadingScreen";
-import { AuthProvider } from "@/context/AuthContext";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 
 const PUBLIC_PATHS = ["/", "/login", "/register", "/api/hello"];
 

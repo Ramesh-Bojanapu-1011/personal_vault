@@ -1,7 +1,7 @@
+import { useAuth } from "@/context/AuthContext";
 import Head from "next/head";
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import { useAuth } from "@/context/AuthContext";
+import { useState } from "react";
 
 export default function Login() {
   const { status } = useAuth();

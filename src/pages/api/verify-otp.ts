@@ -1,6 +1,6 @@
-import type { NextApiRequest, NextApiResponse } from "next";
-import clientPromise from "@/lib/mongodb";
 import { signToken } from "@/lib/jwt";
+import clientPromise from "@/lib/mongodb";
+import type { NextApiRequest, NextApiResponse } from "next";
 
 type ResponseData = {
   message: string;
