@@ -1,7 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
 
 const ENCRYPTION_KEY = Buffer.from(
-  (process.env.ENCRYPTION_KEY || "lifevault-secure-key-32-bytes-12345")
+  "ad816cc0ce874e66ccfdb3150364b423c637e5e8a71a5663294aa0d1e6054189"
     .padEnd(32, "0")
     .slice(0, 32),
   "utf8",

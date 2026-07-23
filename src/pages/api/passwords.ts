@@ -1,7 +1,4 @@
-import {
-  decryptField,
-  encryptText
-} from "@/lib/encryption";
+import { decryptField, encryptText } from "@/lib/encryption";
 import { verifyToken } from "@/lib/jwt";
 import clientPromise from "@/lib/mongodb";
 import { randomBytes } from "crypto";

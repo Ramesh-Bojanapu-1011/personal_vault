@@ -12,20 +12,15 @@ const options = {};
 let client: MongoClient;
 let clientPromise: Promise<MongoClient>;
 
-declare global {
-  // eslint-disable-next-line no-var
-  var _mongoClientPromise: Promise<MongoClient> | undefined;
-}
-
-if (process.env.NODE_ENV === "development") {
-  if (!global._mongoClientPromise) {
-    client = new MongoClient(uri, options);
-    global._mongoClientPromise = client.connect();
-  }
-  clientPromise = global._mongoClientPromise;
-} else {
+try {
   client = new MongoClient(uri, options);
   clientPromise = client.connect();
+  clientPromise
+    .then((data) => data.db())
+    .then((db) => console.log("Connected to MongoDB:", db.databaseName));
+} catch (error) {
+  console.error("Failed to connect to MongoDB:", error);
+  throw error;
 }
 
 export default clientPromise;
