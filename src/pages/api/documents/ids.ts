@@ -12,7 +12,7 @@ export const config = {
   api: {
     bodyParser: {
       sizeLimit: "50mb", // Change as needed: 5mb, 20mb, 50mb, etc.
-      responseLimit: "10mb",
+      responseLimit: false, // Disable response size limit
     },
   },
 };
@@ -63,6 +63,7 @@ export default async function handler(
       _id: item._id,
       cardType: decryptField(item.cardType, item.iv),
       serviceType: decryptField(item.serviceType, item.iv),
+      fileName: decryptField(item.fileName, item.iv), //
       fileUrl: decryptField(item.fileUrl, item.iv),
       ownerEmail: item.ownerEmail,
       createdAt: item.createdAt,
@@ -75,7 +76,7 @@ export default async function handler(
     try {
       const parsedBody =
         typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const { cardType, serviceType, fileUrl } = parsedBody;
+      const { cardType, serviceType, fileUrl, fileName } = parsedBody;
 
       if (!cardType || !serviceType || !fileUrl) {
         return res.status(400).json({ message: "Missing required fields" });
@@ -85,6 +86,7 @@ export default async function handler(
       const entry = {
         cardType: encryptText(cardType, iv),
         serviceType: encryptText(serviceType, iv),
+        fileName: encryptText(fileName || "", iv), // Store the original file name if provided
         fileUrl: encryptText(fileUrl, iv),
         iv: iv.toString("hex"),
         ownerEmail: payload.email,
@@ -100,6 +102,7 @@ export default async function handler(
           _id: createdEntry?._id,
           cardType,
           serviceType,
+          fileName: fileName || "",
           fileUrl,
           ownerEmail: payload.email,
           createdAt: createdEntry?.createdAt,
@@ -107,6 +110,51 @@ export default async function handler(
       });
     } catch {
       return res.status(500).json({ message: "Unable to save ID card" });
+    }
+  }
+
+  if (req.method === "PUT") {
+    try {
+      const parsedBody =
+        typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const { id, cardType, serviceType, fileUrl, fileName } = parsedBody;
+
+      if (!id || !cardType || !serviceType || !fileUrl) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+
+      const iv = createEncryptionIv();
+      const result = await collection.updateOne(
+        { _id: new ObjectId(id), ownerEmail: payload.email },
+        {
+          $set: {
+            cardType: encryptText(cardType, iv),
+            serviceType: encryptText(serviceType, iv),
+            fileName: encryptText(fileName || "", iv),
+            fileUrl: encryptText(fileUrl, iv),
+            iv: iv.toString("hex"),
+          },
+        },
+      );
+
+      if (!result.matchedCount) {
+        return res.status(404).json({ message: "ID card not found" });
+      }
+
+      return res.status(200).json({
+        message: "ID card updated",
+        entry: {
+          _id: id,
+          cardType,
+          serviceType,
+          fileName: fileName || "",
+          fileUrl,
+          ownerEmail: payload.email,
+          createdAt: new Date(),
+        },
+      });
+    } catch {
+      return res.status(500).json({ message: "Unable to update ID card" });
     }
   }
 

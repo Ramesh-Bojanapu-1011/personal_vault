@@ -4,6 +4,9 @@ import type { AppProps } from "next/app";
 import { useRouter } from "next/router";
 import withAuth from "@/lib/withAuth";
 import { ToastContainer } from "react-toastify";
+import { Suspense } from "react";
+import LoadingScreen from "@/components/LoadingScreen";
+import { AuthProvider } from "@/context/AuthContext";
 
 const PUBLIC_PATHS = ["/", "/login", "/register", "/api/hello"];
 
@@ -17,8 +20,10 @@ export default function App({ Component, pageProps }: AppProps) {
 
   const Protected = isPublic ? Component : withAuth(Component as any);
   return (
-    <>
-      <Protected {...pageProps} />
+    <AuthProvider>
+      <Suspense fallback={<LoadingScreen />}>
+        <Protected {...pageProps} />
+      </Suspense>
       <ToastContainer
         position="top-right"
         autoClose={4000}
@@ -31,6 +36,6 @@ export default function App({ Component, pageProps }: AppProps) {
         className="custom-toast-container"
         toastClassName="custom-toast"
       />
-    </>
+    </AuthProvider>
   );
 }

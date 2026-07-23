@@ -2,6 +2,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import React from "react";
 import Sidebar from "../components/Sidebar";
+import { useAuth } from "@/context/AuthContext";
 
 const stats = [
   { label: "Passwords", value: 0 },
@@ -10,11 +11,7 @@ const stats = [
 ];
 
 export default function Dashboard() {
-  const [user, setUser] = React.useState({
-    email: "",
-    fullName: "",
-    phone_number: "",
-  });
+  const { user } = useAuth();
   const [activeTab, setActiveTab] = React.useState("Dashboard");
   const router = useRouter();
 
@@ -22,31 +19,6 @@ export default function Dashboard() {
     localStorage.removeItem("token");
     router.replace("/");
   };
-
-  React.useEffect(() => {
-    const token = localStorage.getItem("token");
-    if (!token) {
-      router.replace("/");
-      return;
-    }
-
-    fetch("/api/auth/check", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.ok) {
-          setUser(data.user);
-        } else {
-          router.replace("/");
-        }
-      })
-      .catch(() => {
-        router.replace("/");
-      });
-  }, [router]);
 
   return (
     <>
@@ -99,7 +71,9 @@ export default function Dashboard() {
 
         <div className="relative z-10 mx-auto flex flex-col px-4 py-8 sm:px-8 lg:px-12">
           <div className="grid min-h-[calc(100vh-32px)] gap-6 lg:grid-cols-[280px_1fr]">
-            <Sidebar user={user} />
+            <Sidebar
+              user={user || { email: "", fullName: "", phone_number: "" }}
+            />
             <section className="space-y-8 rounded-4xl border border-white/10 bg-white/5 p-8 shadow-[0_30px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>

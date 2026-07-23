@@ -1,32 +1,10 @@
 import Head from "next/head";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Register() {
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      if (typeof window === "undefined") return;
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      setLoggedIn(true);
-      try {
-        const res = await fetch("/api/auth/check", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok && res.status === 401) {
-          localStorage.removeItem("token");
-          setLoggedIn(false);
-        }
-      } catch (e) {
-        console.warn("Auth check failed on register:", e);
-      }
-    };
-
-    checkAuth();
-  }, []);
+  const { status } = useAuth();
+  const loggedIn = status === "authenticated";
 
   return (
     <>

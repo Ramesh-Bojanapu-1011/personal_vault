@@ -1,8 +1,9 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Sidebar from "../components/Sidebar";
 import { toast } from "react-toastify";
+import { useAuth } from "@/context/AuthContext";
 
 type PasswordEntry = {
   service: string;
@@ -45,30 +46,15 @@ export default function PasswordsManager() {
   };
 
   const router = useRouter();
-  const [user, setUser] = useState({
-    email: "",
-    fullName: "",
-    phone_number: "",
-  });
+  const { user } = useAuth();
 
-  const loadEntries = async () => {
+  const loadEntries = useCallback(async () => {
     const token =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!token) {
       router.replace("/");
       return;
     }
-
-    const authCheck = await fetch("/api/auth/check", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const authData = await authCheck.json();
-    if (!authData.ok) {
-      router.replace("/");
-      return;
-    }
-
-    setUser(authData.user);
 
     const res = await fetch("/api/passwords", {
       headers: { Authorization: `Bearer ${token}` },
@@ -77,11 +63,11 @@ export default function PasswordsManager() {
 
     const data = await res.json();
     setEntries(data.entries || []);
-  };
+  }, [router]);
 
   useEffect(() => {
     loadEntries();
-  }, [router]);
+  }, [loadEntries]);
 
   // useEffect(() => {
   //   if (!toast) return;
@@ -256,7 +242,9 @@ export default function PasswordsManager() {
 
         <div className="relative z-10 mx-auto flex flex-col px-4 py-8 sm:px-8 lg:px-12">
           <div className="grid min-h-[calc(100vh-32px)] gap-6 lg:grid-cols-[280px_1fr]">
-            <Sidebar user={user} />
+            <Sidebar
+              user={user || { email: "", fullName: "", phone_number: "" }}
+            />
             <section className="space-y-8 rounded-4xl border border-white/10 bg-white/5 p-8 shadow-[0_30px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>

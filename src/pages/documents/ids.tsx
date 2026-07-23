@@ -1,19 +1,22 @@
 import Head from "next/head";
 import { useRouter } from "next/router";
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Sidebar from "@/components/Sidebar";
 import { toast } from "react-toastify";
+import { useAuth } from "@/context/AuthContext";
 
 type IdCardEntry = {
   cardType: string;
   serviceType: string;
   fileUrl: string;
+  fileName: string;
 };
 
 type StoredIdCardEntry = {
   _id: string;
   serviceType: string;
   cardType: string;
+  fileName: string;
   ownerEmail: string;
   createdAt: string;
   fileUrl: string;
@@ -22,40 +25,37 @@ type StoredIdCardEntry = {
 const emptyForm: IdCardEntry = {
   cardType: "",
   serviceType: "",
+  fileName: "",
   fileUrl: "",
 };
 
+const readFileAsDataUrl = (file: File) =>
+  new Promise<string>((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result));
+    reader.onerror = () => reject(new Error("File read failed"));
+    reader.readAsDataURL(file);
+  });
+
 export default function IdsPage() {
   const router = useRouter();
+  const { user } = useAuth();
   const [form, setForm] = useState<IdCardEntry>(emptyForm);
   const [entries, setEntries] = useState<StoredIdCardEntry[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [user, setUser] = useState({
-    email: "",
-    fullName: "",
-    phone_number: "",
-  });
+  const [editingEntry, setEditingEntry] = useState<StoredIdCardEntry | null>(
+    null,
+  );
   const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const loadEntries = async () => {
+  const loadEntries = useCallback(async () => {
     const token =
       typeof window !== "undefined" ? localStorage.getItem("token") : null;
     if (!token) {
       router.replace("/");
       return;
     }
-
-    const authCheck = await fetch("/api/auth/check", {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    const authData = await authCheck.json();
-    if (!authData.ok) {
-      router.replace("/");
-      return;
-    }
-
-    setUser(authData.user);
 
     const res = await fetch("/api/documents/ids", {
       headers: { Authorization: `Bearer ${token}` },
@@ -64,11 +64,11 @@ export default function IdsPage() {
 
     const data = await res.json();
     setEntries(data.entries || []);
-  };
+  }, [router]);
 
   useEffect(() => {
     loadEntries();
-  }, [router]);
+  }, [loadEntries]);
 
   const handleChange = (field: keyof IdCardEntry, value: string) => {
     setForm((current) => ({ ...current, [field]: value }));
@@ -76,7 +76,25 @@ export default function IdsPage() {
 
   const closeModal = () => {
     setIsModalOpen(false);
+    setEditingEntry(null);
     setForm(emptyForm);
+  };
+
+  const openAddModal = () => {
+    setEditingEntry(null);
+    setForm(emptyForm);
+    setIsModalOpen(true);
+  };
+
+  const openEditModal = (entry: StoredIdCardEntry) => {
+    setEditingEntry(entry);
+    setForm({
+      cardType: entry.cardType,
+      serviceType: entry.serviceType,
+      fileName: entry.fileName,
+      fileUrl: entry.fileUrl,
+    });
+    setIsModalOpen(true);
   };
 
   const handleFileUpload = async (file: File) => {
@@ -119,10 +137,19 @@ export default function IdsPage() {
           img.src = objectUrl;
         });
 
-        setForm((current) => ({ ...current, fileUrl: dataUrl }));
+        setForm((current) => ({
+          ...current,
+          fileUrl: dataUrl,
+          fileName: file.name,
+        }));
         toast.success("File preview prepared successfully.");
       } else {
-        setForm((current) => ({ ...current, fileUrl: `file:${file.name}` }));
+        const dataUrl = await readFileAsDataUrl(file);
+        setForm((current) => ({
+          ...current,
+          fileUrl: dataUrl,
+          fileName: file.name,
+        }));
         toast.success("File attached successfully.");
       }
     } catch {
@@ -145,15 +172,17 @@ export default function IdsPage() {
 
     try {
       const response = await fetch("/api/documents/ids", {
-        method: "POST",
+        method: editingEntry ? "PUT" : "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`,
         },
         body: JSON.stringify({
-          cardType: "ID Card",
+          id: editingEntry?._id,
+          cardType: editingEntry?.cardType || "ID Card",
           serviceType: form.serviceType,
           fileUrl: form.fileUrl,
+          fileName: form.fileName,
         }),
       });
 
@@ -162,8 +191,17 @@ export default function IdsPage() {
         toast.error(data?.message || "Unable to save ID card.");
         return;
       }
-      setEntries((current) => [data.entry, ...current]);
-      toast.success("ID card saved securely.");
+      if (editingEntry) {
+        setEntries((current) =>
+          current.map((entry) =>
+            entry._id === editingEntry._id ? data.entry : entry,
+          ),
+        );
+        toast.success("ID card updated securely.");
+      } else {
+        setEntries((current) => [data.entry, ...current]);
+        toast.success("ID card saved securely.");
+      }
       closeModal();
     } catch {
       toast.error("Unable to reach the server right now.");
@@ -199,7 +237,9 @@ export default function IdsPage() {
 
         <div className="relative z-10 mx-auto flex flex-col px-4 py-8 sm:px-8 lg:px-12">
           <div className="grid min-h-[calc(100vh-32px)] gap-6 lg:grid-cols-[280px_1fr]">
-            <Sidebar user={user} />
+            <Sidebar
+              user={user || { email: "", fullName: "", phone_number: "" }}
+            />
             <section className="space-y-8 rounded-4xl border border-white/10 bg-white/5 p-8 shadow-[0_30px_60px_rgba(15,23,42,0.18)] backdrop-blur-xl">
               <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
@@ -216,7 +256,7 @@ export default function IdsPage() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => setIsModalOpen(true)}
+                  onClick={openAddModal}
                   className="inline-flex rounded-full bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
                 >
                   Add ID card
@@ -271,23 +311,22 @@ export default function IdsPage() {
                         <div className="mt-4 rounded-3xl bg-slate-900/70 p-4">
                           {entry.fileUrl ? (
                             <div className="space-y-3">
-                              {entry.fileUrl.startsWith("data:image") ? (
-                                <img
-                                  src={entry.fileUrl}
-                                  alt={entry.cardType}
-                                  className="max-h-72 rounded-2xl object-contain"
-                                />
-                              ) : (
-                                <a
-                                  href={entry.fileUrl}
-                                  target="_blank"
-                                  rel="noreferrer"
-                                  className="text-cyan-400 underline"
-                                >
-                                  Open file
-                                </a>
-                              )}
+                              <a
+                                href={entry.fileUrl}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-cyan-400 underline"
+                              >
+                                {entry.fileName}
+                              </a>
                               <div className="flex flex-wrap gap-3">
+                                <button
+                                  type="button"
+                                  onClick={() => openEditModal(entry)}
+                                  className="rounded-full bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400"
+                                >
+                                  Edit
+                                </button>
                                 <button
                                   type="button"
                                   onClick={() => handleDelete(entry._id)}
@@ -316,7 +355,7 @@ export default function IdsPage() {
               <div className="flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-3xl font-semibold text-white">
-                    Add ID card
+                    {editingEntry ? "Edit ID card" : "Add ID card"}
                   </h2>
                   <p className="mt-2 text-slate-400">
                     Upload a file, connect it to a service, and save it
@@ -355,7 +394,7 @@ export default function IdsPage() {
                   </span>
                   <input
                     type="file"
-                    accept="image/*,.pdf"
+                    accept="*/*"
                     onChange={(event) => {
                       const file = event.target.files?.[0];
                       if (file) handleFileUpload(file);
@@ -367,7 +406,7 @@ export default function IdsPage() {
                 {form.fileUrl && (
                   <div className="rounded-3xl border border-white/10 bg-slate-900/70 p-4">
                     <p className="text-sm text-slate-300">
-                      Preview URL generated
+                      Preview URL generated({form.fileName}):
                     </p>
                     {form.fileUrl.startsWith("data:image") ? (
                       <img
@@ -403,7 +442,13 @@ export default function IdsPage() {
                         : "bg-cyan-500 hover:bg-cyan-400"
                     }`}
                   >
-                    {isSubmitting ? "Saving..." : "Save ID card"}
+                    {isSubmitting
+                      ? editingEntry
+                        ? "Updating..."
+                        : "Saving..."
+                      : editingEntry
+                        ? "Update ID card"
+                        : "Save ID card"}
                   </button>
                   <button
                     type="button"

@@ -1,53 +1,20 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/router";
+import LoadingScreen from "@/components/LoadingScreen";
+import { useAuth } from "@/context/AuthContext";
 
 export default function withAuth<P extends Record<string, unknown> = {}>(
   WrappedComponent: React.ComponentType<P>,
 ): React.ComponentType<P> {
   const Protected: React.FC<P> = (props: P) => {
     const router = useRouter();
-    const [loading, setLoading] = useState(true);
+    const { status } = useAuth();
 
     useEffect(() => {
-      let mounted = true;
-      const check = async () => {
-        if (typeof window === "undefined") return;
-        const token = localStorage.getItem("token");
-        if (!token) {
-          router.replace("/login");
-          return;
-        }
+      if (status === "unauthenticated") router.replace("/login");
+    }, [router, status]);
 
-        try {
-          const res = await fetch("/api/auth/check", {
-            headers: { Authorization: `Bearer ${token}` },
-          });
-          if (!mounted) return;
-          if (res.ok) {
-            setLoading(false);
-          } else if (res.status === 401) {
-            // invalid or expired token — remove and redirect to login
-            localStorage.removeItem("token");
-            router.replace("/login");
-          } else {
-            // non-auth error (server hiccup) — keep token and allow optimistic access
-            console.warn("Auth check returned non-OK status:", res.status);
-            setLoading(false);
-          }
-        } catch (e) {
-          // network or transient error — do not remove the token; allow page to render
-          console.error("Auth check failed (network?):", e);
-          setLoading(false);
-        }
-      };
-
-      check();
-      return () => {
-        mounted = false;
-      };
-    }, [router]);
-
-    if (loading) return null;
+    if (status !== "authenticated") return <LoadingScreen />;
     return <WrappedComponent {...props} />;
   };
 

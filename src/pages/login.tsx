@@ -1,32 +1,11 @@
 import Head from "next/head";
 import Link from "next/link";
-import { FormEvent, useState, useEffect } from "react";
+import { FormEvent, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
 
 export default function Login() {
-  const [loggedIn, setLoggedIn] = useState(false);
-
-  useEffect(() => {
-    const checkAuth = async () => {
-      if (typeof window === "undefined") return;
-      const token = localStorage.getItem("token");
-      if (!token) return;
-
-      setLoggedIn(true);
-      try {
-        const res = await fetch("/api/auth/check", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok && res.status === 401) {
-          localStorage.removeItem("token");
-          setLoggedIn(false);
-        }
-      } catch (e) {
-        console.warn("Auth check failed on login:", e);
-      }
-    };
-
-    checkAuth();
-  }, []);
+  const { status } = useAuth();
+  const loggedIn = status === "authenticated";
 
   const [step, setStep] = useState<"credentials" | "otp">("credentials");
   const [email, setEmail] = useState("");
