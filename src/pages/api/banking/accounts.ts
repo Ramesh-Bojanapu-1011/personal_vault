@@ -1,9 +1,21 @@
-import { decryptField, encryptText } from "@/lib/encryption";
+import {
+  createEncryptionIv,
+  decryptField,
+  encryptText,
+} from "@/lib/encryption";
 import { verifyToken } from "@/lib/jwt";
 import clientPromise from "@/lib/mongodb";
-import { randomBytes } from "crypto";
 import { ObjectId } from "mongodb";
 import type { NextApiRequest, NextApiResponse } from "next";
+
+export const config = {
+  api: {
+    responseLimit: false,
+    bodyParser: {
+      sizeLimit: "50mb",
+    },
+  },
+};
 
 type ResponseData = {
   message: string;
@@ -53,6 +65,8 @@ export default async function handler(
       ifscCode: decryptField(item.ifscCode, item.iv),
       branchName: decryptField(item.branchName, item.iv),
       note: decryptField(item.note, item.iv) || "",
+      passbookFileName: decryptField(item.passbookFileName, item.iv) || "",
+      passbookUrl: decryptField(item.passbookUrl, item.iv) || "",
       cards: (item.cards || []).map((card: any) => ({
         _id: card._id,
         cardType: decryptField(card.cardType, item.iv),
@@ -83,8 +97,16 @@ export default async function handler(
   }
 
   if (req.method === "POST") {
-    const { bankName, accountNumber, accountType, ifscCode, branchName, note } =
-      req.body;
+    const {
+      bankName,
+      accountNumber,
+      accountType,
+      ifscCode,
+      branchName,
+      note,
+      passbookFileName,
+      passbookUrl,
+    } = req.body;
 
     if (
       !bankName ||
@@ -96,7 +118,7 @@ export default async function handler(
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    const iv = randomBytes(16);
+    const iv = createEncryptionIv();
     const entry = {
       bankName: encryptText(bankName, iv),
       accountNumber: encryptText(accountNumber, iv),
@@ -104,6 +126,10 @@ export default async function handler(
       ifscCode: encryptText(ifscCode, iv),
       branchName: encryptText(branchName, iv),
       note: note ? encryptText(note, iv) : "",
+      passbookFileName: passbookFileName
+        ? encryptText(passbookFileName, iv)
+        : "",
+      passbookUrl: passbookUrl ? encryptText(passbookUrl, iv) : "",
       iv: iv.toString("hex"),
       ownerEmail: payload.email,
       createdAt: new Date(),
@@ -124,6 +150,8 @@ export default async function handler(
         ifscCode,
         branchName,
         note: note || "",
+        passbookFileName: passbookFileName || "",
+        passbookUrl: passbookUrl || "",
         ownerEmail: payload.email,
         createdAt: createdEntry?.createdAt,
       },
@@ -139,6 +167,8 @@ export default async function handler(
       ifscCode,
       branchName,
       note,
+      passbookFileName,
+      passbookUrl,
     } = req.body;
 
     if (
@@ -152,7 +182,7 @@ export default async function handler(
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    const iv = randomBytes(16);
+    const iv = createEncryptionIv();
     const update = {
       bankName: encryptText(bankName, iv),
       accountNumber: encryptText(accountNumber, iv),
@@ -160,6 +190,10 @@ export default async function handler(
       ifscCode: encryptText(ifscCode, iv),
       branchName: encryptText(branchName, iv),
       note: note ? encryptText(note, iv) : "",
+      passbookFileName: passbookFileName
+        ? encryptText(passbookFileName, iv)
+        : "",
+      passbookUrl: passbookUrl ? encryptText(passbookUrl, iv) : "",
       iv: iv.toString("hex"),
     };
 
@@ -178,6 +212,8 @@ export default async function handler(
         ifscCode,
         branchName,
         note: note || "",
+        passbookFileName: passbookFileName || "",
+        passbookUrl: passbookUrl || "",
         ownerEmail: payload.email,
         createdAt: new Date(),
       },

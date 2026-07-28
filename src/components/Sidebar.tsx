@@ -42,20 +42,12 @@ const navItems = [
   {
     name: "Business",
     href: "/business",
-    subItems: [
-      { name: "Contacts", href: "/business/contacts" },
-      { name: "Invoices", href: "/business/invoices" },
-      { name: "Reports", href: "/business/reports" },
-    ],
+    subItems: [{ name: "Documents", href: "/business/documents" }],
   },
   {
     name: "Documents",
     href: "/documents",
-    subItems: [
-      { name: "IDs", href: "/documents/ids" },
-      { name: "Contracts", href: "/documents/contracts" },
-      { name: "Receipts", href: "/documents/receipts" },
-    ],
+    subItems: [{ name: "IDs", href: "/documents/ids" }],
   },
 ];
 

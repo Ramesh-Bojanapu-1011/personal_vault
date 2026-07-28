@@ -10,9 +10,9 @@ import type { NextApiRequest, NextApiResponse } from "next";
 
 export const config = {
   api: {
+    responseLimit: false, // Disable response size limit
     bodyParser: {
       sizeLimit: "50mb", // Change as needed: 5mb, 20mb, 50mb, etc.
-      responseLimit: false, // Disable response size limit
     },
   },
 };

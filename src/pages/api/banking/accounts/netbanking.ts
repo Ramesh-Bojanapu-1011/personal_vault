@@ -1,4 +1,4 @@
-import { encryptText, decryptField } from "@/lib/encryption";
+import { createEncryptionIv, encryptText } from "@/lib/encryption";
 import { verifyToken } from "@/lib/jwt";
 import clientPromise from "@/lib/mongodb";
 import { ObjectId } from "mongodb";
@@ -67,7 +67,7 @@ export default async function handler(
       return res.status(404).json({ message: "Bank account not found" });
     }
 
-    const iv = Buffer.from(account.iv, "hex");
+    const iv = createEncryptionIv();
     const encryptedNetBanking = {
       username: encryptText(username, iv),
       loginPassword: encryptText(loginPassword, iv),

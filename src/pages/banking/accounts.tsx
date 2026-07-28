@@ -12,6 +12,8 @@ type BankAccountEntry = {
   ifscCode: string;
   branchName: string;
   note: string;
+  passbookFileName: string;
+  passbookUrl: string;
 };
 
 type StoredBankAccountEntry = BankAccountEntry & {
@@ -52,6 +54,8 @@ const emptyForm: BankAccountEntry = {
   ifscCode: "",
   branchName: "",
   note: "",
+  passbookFileName: "",
+  passbookUrl: "",
 };
 
 const emptyCardForm: BankCardEntry = {
@@ -77,6 +81,7 @@ export default function AccountsPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingEntry, setEditingEntry] =
     useState<StoredBankAccountEntry | null>(null);
+  const [isUploadingPassbook, setIsUploadingPassbook] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [accountTypeFilter, setAccountTypeFilter] = useState("");
   const [selectedAccount, setSelectedAccount] =
@@ -125,6 +130,81 @@ export default function AccountsPage() {
     setForm((current) => ({ ...current, [field]: value }));
   };
 
+  const handlePassbookUpload = async (file: File | null) => {
+    if (!file) return;
+    setIsUploadingPassbook(true);
+    try {
+      const fileUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(new Error("File read failed"));
+        reader.readAsDataURL(file);
+      });
+      setForm((current) => ({
+        ...current,
+        passbookFileName: file.name,
+        passbookUrl: fileUrl,
+      }));
+      toast.success("Passbook attached successfully.");
+    } catch {
+      toast.error("Unable to process the selected passbook.");
+    } finally {
+      setIsUploadingPassbook(false);
+    }
+  };
+
+  const openPassbookPreview = (entry: StoredBankAccountEntry) => {
+    if (!entry.passbookUrl) return;
+
+    const isImage =
+      entry.passbookUrl.startsWith("data:image/") ||
+      /\.(png|jpe?g|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(
+        entry.passbookFileName,
+      );
+
+    const html = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>${entry.passbookFileName}</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh; 
+      display: flex;
+      justify-content: center;
+      align-items: center; 
+    }
+    img, iframe {
+      max-width: 100%;
+      max-height: 100vh;
+      border: none;
+    }
+    iframe {
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  ${
+    isImage
+      ? `<img src="${entry.passbookUrl}" alt="Passbook" />`
+      : `<iframe src="${entry.passbookUrl}" title="Passbook preview"></iframe>`
+  }
+</body>
+</html>`;
+
+    const blob = new Blob([html], { type: "text/html" });
+    const previewUrl = URL.createObjectURL(blob);
+    const newWindow = window.open(previewUrl, "_blank");
+    if (!newWindow) {
+      toast.error("Unable to open passbook preview.");
+      URL.revokeObjectURL(previewUrl);
+      return;
+    }
+  };
+
   const openAddModal = () => {
     setEditingEntry(null);
     setForm(emptyForm);
@@ -141,6 +221,8 @@ export default function AccountsPage() {
       ifscCode: entry.ifscCode,
       branchName: entry.branchName,
       note: entry.note,
+      passbookFileName: entry.passbookFileName || "",
+      passbookUrl: entry.passbookUrl || "",
     });
     setSelectedAccount(entry);
     setCardForm(emptyCardForm);
@@ -161,6 +243,7 @@ export default function AccountsPage() {
     setCardForm(emptyCardForm);
     setNetBankingForm(emptyNetBankingForm);
     setIsEditingNetBanking(false);
+    setIsUploadingPassbook(false);
   };
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -440,12 +523,7 @@ export default function AccountsPage() {
     const matchesType =
       !accountTypeFilter ||
       entry.accountType.toLowerCase() === accountTypeFilter.toLowerCase();
-    const matchesSearch =
-      !term ||
-      entry.bankName.toLowerCase().includes(term) ||
-      entry.accountNumber.toLowerCase().includes(term) ||
-      entry.branchName.toLowerCase().includes(term) ||
-      entry.ifscCode.toLowerCase().includes(term);
+    const matchesSearch = !term || entry.bankName.toLowerCase().includes(term);
     return matchesType && matchesSearch;
   });
 
@@ -533,9 +611,15 @@ export default function AccountsPage() {
                   <input
                     value={searchTerm}
                     onChange={(event) => setSearchTerm(event.target.value)}
-                    placeholder="Search bank name, IFSC, or branch"
+                    list="bank_accounts"
+                    placeholder="Search bank name"
                     className="rounded-3xl border border-white/10 bg-slate-900/90 px-4 py-3 text-white outline-none transition focus:border-cyan-400"
                   />
+                  <datalist id="bank_accounts">
+                    {entries.map((entry) => (
+                      <option key={entry._id} value={entry.bankName} />
+                    ))}
+                  </datalist>
                   <select
                     value={accountTypeFilter}
                     onChange={(event) =>
@@ -668,6 +752,21 @@ export default function AccountsPage() {
                               </p>
                             ) : null}
                           </div>
+
+                          {entry.passbookUrl ? (
+                            <div className="mt-4 rounded-[28px] border border-slate-700/80 bg-slate-900/80 p-4 text-sm text-slate-300">
+                              <p className="mb-2 uppercase tracking-[0.3em] text-xs text-cyan-300">
+                                Passbook
+                              </p>
+                              <button
+                                type="button"
+                                onClick={() => openPassbookPreview(entry)}
+                                className="text-cyan-300 transition hover:text-cyan-200"
+                              >
+                                {entry.passbookFileName || "View passbook"}
+                              </button>
+                            </div>
+                          ) : null}
 
                           {entry.cards?.length ? (
                             <div className="rounded-[28px] border border-cyan-500/10 bg-slate-900/80 p-5 shadow-[0_10px_30px_rgba(56,189,248,0.08)]">
@@ -913,6 +1012,23 @@ export default function AccountsPage() {
                   </label>
                 </div>
 
+                <label className="space-y-2 text-sm text-slate-300">
+                  Passbook upload
+                  <input
+                    type="file"
+                    accept="image/*,.pdf"
+                    onChange={(event) =>
+                      handlePassbookUpload(event.target.files?.[0] || null)
+                    }
+                    className="w-full rounded-3xl border border-white/10 bg-slate-950/80 px-4 py-3 text-white outline-none transition focus:border-cyan-400 file:rounded-full file:border-0 file:bg-cyan-500 file:px-4 file:py-2 file:text-sm file:text-slate-950"
+                  />
+                  {form.passbookFileName ? (
+                    <p className="text-xs text-slate-400">
+                      Attached: {form.passbookFileName}
+                    </p>
+                  ) : null}
+                </label>
+
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="submit"
@@ -1099,7 +1215,7 @@ export default function AccountsPage() {
                     Login password
                     <input
                       required
-                      type="password"
+                      type="text"
                       value={netBankingForm.loginPassword}
                       onChange={(event) =>
                         handleNetBankingChange(
@@ -1118,7 +1234,7 @@ export default function AccountsPage() {
                     Transaction password
                     <input
                       required
-                      type="password"
+                      type="text"
                       value={netBankingForm.transactionPassword}
                       onChange={(event) =>
                         handleNetBankingChange(

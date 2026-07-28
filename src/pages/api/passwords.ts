@@ -1,7 +1,10 @@
-import { decryptField, encryptText } from "@/lib/encryption";
+import {
+  createEncryptionIv,
+  decryptField,
+  encryptText,
+} from "@/lib/encryption";
 import { verifyToken } from "@/lib/jwt";
 import clientPromise from "@/lib/mongodb";
-import { randomBytes } from "crypto";
 import { ObjectId } from "mongodb";
 import type { NextApiRequest, NextApiResponse } from "next";
 
@@ -69,7 +72,7 @@ export default async function handler(
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    const iv = randomBytes(16);
+    const iv = createEncryptionIv();
 
     const entry = {
       service: encryptText(service, iv),
@@ -109,7 +112,7 @@ export default async function handler(
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    const iv = randomBytes(16);
+    const iv = createEncryptionIv();
     const update = {
       service: encryptText(service, iv),
       username: encryptText(username, iv),
