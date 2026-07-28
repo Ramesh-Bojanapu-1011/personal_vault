@@ -1,8 +1,10 @@
 import type { GetServerSideProps } from "next";
 
-const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://personal-vault-lemon.vercel.app";
+const BASE_URL =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://personal-vault-lemon.vercel.app";
 const PAGES = [
   "/",
+  "/about",
   "/login",
   "/register",
   "/dashboard",

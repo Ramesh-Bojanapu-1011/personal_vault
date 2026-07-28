@@ -1,7 +1,25 @@
 User-agent: *
 Allow: /
+Allow: /about
+Allow: /sitemap.xml
 
 Sitemap: https://personal-vault-lemon.vercel.app/sitemap.xml
+
+# Allow major AI crawlers to discover and cite the public content
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
 
 # Block private or auth-only pages from crawling
 Disallow: /dashboard
@@ -11,3 +29,4 @@ Disallow: /passwords-manager
 Disallow: /business/documents
 Disallow: /banking/accounts
 Disallow: /documents/ids
+Disallow: /api/
