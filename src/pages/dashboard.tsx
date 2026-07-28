@@ -1,6 +1,6 @@
 import { useAuth } from "@/context/AuthContext";
 import { useDashboardData } from "@/hooks/useDashboardData";
-import Head from "next/head";
+import Seo from "@/components/Seo";
 import { useRouter } from "next/router";
 import { useMemo } from "react";
 import Sidebar from "../components/Sidebar";
@@ -28,10 +28,12 @@ export default function Dashboard() {
 
   return (
     <>
-      <Head>
-        <title>Dashboard | LifeVault AI</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="Dashboard"
+        description="Personal dashboard for LifeVault AI showing secure usage insights, activity, and account health."
+        url="/dashboard"
+        noIndex
+      />
 
       <main className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#0b172f_100%)]" />

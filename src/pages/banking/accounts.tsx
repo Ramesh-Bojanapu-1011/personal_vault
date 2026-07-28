@@ -1,9 +1,9 @@
 import React, { useCallback, useEffect, useState } from "react";
-import Head from "next/head";
 import { useRouter } from "next/router";
 import { toast } from "react-toastify";
 import Sidebar from "@/components/Sidebar";
 import { useAuth } from "@/context/AuthContext";
+import Seo from "@/components/Seo";
 
 type BankAccountEntry = {
   bankName: string;
@@ -531,10 +531,12 @@ export default function AccountsPage() {
 
   return (
     <>
-      <Head>
-        <title>Bank Accounts | LifeVault AI</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="Bank Accounts"
+        description="Store bank account details, cards, and netbanking credentials securely in LifeVault AI."
+        url="/banking/accounts"
+        noIndex
+      />
 
       <main className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#0b172f_100%)]" />

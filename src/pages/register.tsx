@@ -1,5 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
-import Head from "next/head";
+import Seo from "@/components/Seo";
 import Link from "next/link";
 
 export default function Register() {
@@ -8,14 +8,12 @@ export default function Register() {
 
   return (
     <>
-      <Head>
-        <title>Register | LifeVault AI</title>
-        <meta
-          name="description"
-          content="Create your LifeVault AI account for secure digital storage and life management."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="Register"
+        description="Create your LifeVault AI account for secure digital storage and life management."
+        url="/register"
+        noIndex
+      />
 
       <main className="min-h-screen bg-slate-950 px-6 py-12 text-white sm:px-10 lg:px-16">
         <div className="mx-auto flex max-w-6xl flex-col gap-10">

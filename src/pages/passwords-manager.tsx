@@ -1,5 +1,5 @@
+import Seo from "@/components/Seo";
 import { useAuth } from "@/context/AuthContext";
-import Head from "next/head";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -193,10 +193,12 @@ export default function PasswordsManager() {
 
   return (
     <>
-      <Head>
-        <title>Password Manager | LifeVault AI</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="Password Manager"
+        description="Manage your passwords securely with LifeVault AI’s encrypted password manager."
+        url="/passwords-manager"
+        noIndex
+      />
 
       <main className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#0b172f_100%)]" />

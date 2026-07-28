@@ -14,7 +14,12 @@ export default function Document() {
           href="https://fonts.googleapis.com/css2?family=Kameron:wght@400..700&display=swap"
           rel="stylesheet"
         />
-        <link rel="icon" href="/logo.png" />
+        <link rel="icon" href="logo.png" />
+        {/* Google Site Verification */}
+        <meta
+          name="google-site-verification"
+          content="fs3fI4RT8B2j8VUznZ2Lcuuzim3ucHDUWh0rHgeUe54"
+        />
       </Head>
       <body>
         <Main />

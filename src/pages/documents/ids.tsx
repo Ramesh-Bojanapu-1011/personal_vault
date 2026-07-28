@@ -1,6 +1,6 @@
 import Sidebar from "@/components/Sidebar";
 import { useAuth } from "@/context/AuthContext";
-import Head from "next/head";
+import Seo from "@/components/Seo";
 import { useRouter } from "next/router";
 import React, { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
@@ -227,10 +227,12 @@ export default function IdsPage() {
 
   return (
     <>
-      <Head>
-        <title>ID Cards | LifeVault AI</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="ID Cards"
+        description="Upload and protect your ID cards securely in LifeVault AI."
+        url="/documents/ids"
+        noIndex
+      />
 
       <main className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(56,189,248,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(59,130,246,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#0b172f_100%)]" />

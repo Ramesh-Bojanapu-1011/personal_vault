@@ -1,6 +1,6 @@
 import { useAuth } from "@/context/AuthContext";
-import Head from "next/head";
 import Link from "next/link";
+import Seo from "@/components/Seo";
 import { useState } from "react";
 
 export default function Login() {
@@ -64,14 +64,12 @@ export default function Login() {
 
   return (
     <>
-      <Head>
-        <title>Login | LifeVault AI</title>
-        <meta
-          name="description"
-          content="Login to LifeVault AI with two-step verification powered by OTP."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="Login"
+        description="Login to LifeVault AI with secure two-step verification."
+        url="/login"
+        noIndex
+      />
 
       <main className="min-h-screen bg-slate-950 px-6 py-12 text-white sm:px-10 lg:px-16">
         <div className="mx-auto flex max-w-6xl flex-col gap-10">

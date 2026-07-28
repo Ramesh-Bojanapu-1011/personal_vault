@@ -1,13 +1,15 @@
-import Head from "next/head";
+import Seo from "@/components/Seo";
 import Link from "next/link";
 
 export default function NotFound() {
   return (
     <>
-      <Head>
-        <title>404 - Page Not Found | LifeVault AI</title>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="404 - Page Not Found"
+        description="Page not found on LifeVault AI. Return home or go to your dashboard."
+        url="/404"
+        noIndex
+      />
 
       <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 text-white">
         <div className="relative max-w-3xl rounded-4xl border border-white/10 bg-white/5 p-10 shadow-[0_30px_60px_rgba(15,23,42,0.25)] backdrop-blur-xl">

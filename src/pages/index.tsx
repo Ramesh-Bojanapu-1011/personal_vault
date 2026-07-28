@@ -1,5 +1,5 @@
 import { useAuth } from "@/context/AuthContext";
-import Head from "next/head";
+import Seo from "@/components/Seo";
 
 export default function Home() {
   const { status } = useAuth();
@@ -7,14 +7,11 @@ export default function Home() {
 
   return (
     <>
-      <Head>
-        <title>LifeVault AI</title>
-        <meta
-          name="description"
-          content="AI-powered digital vault for secure personal data and life management."
-        />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-      </Head>
+      <Seo
+        title="LifeVault AI"
+        description="AI-powered secure digital vault for personal data, credentials, and life management."
+        url="/"
+      />
 
       <main className="relative min-h-screen overflow-hidden bg-slate-950 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(59,130,246,0.35),transparent_35%),radial-gradient(circle_at_bottom_right,rgba(14,165,233,0.18),transparent_25%),linear-gradient(180deg,#020617_0%,#0b172f_100%)]" />
