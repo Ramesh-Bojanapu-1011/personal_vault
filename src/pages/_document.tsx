@@ -20,6 +20,7 @@ export default function Document() {
           name="google-site-verification"
           content="fs3fI4RT8B2j8VUznZ2Lcuuzim3ucHDUWh0rHgeUe54"
         />
+        <meta property="og:image" content="/preview_page.png" />
       </Head>
       <body>
         <Main />
