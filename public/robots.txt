@@ -1,0 +1,13 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://personal-vault-lemon.vercel.app/sitemap.xml
+
+# Block private or auth-only pages from crawling
+Disallow: /dashboard
+Disallow: /login
+Disallow: /register
+Disallow: /passwords-manager
+Disallow: /business/documents
+Disallow: /banking/accounts
+Disallow: /documents/ids

@@ -8,7 +8,7 @@ import { Suspense } from "react";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 
-const PUBLIC_PATHS = ["/", "/login", "/register", "/api/hello"];
+const PUBLIC_PATHS = ["/", "/login", "/register", "/api/hello", "/sitemap.xml", "/robots.txt"];
 
 export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
