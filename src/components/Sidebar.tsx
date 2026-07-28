@@ -24,20 +24,12 @@ const navItems = [
   {
     name: "Personal Details",
     href: "/profile-details",
-    subItems: [
-      { name: "Profile", href: "/profile-details" },
-      { name: "Security", href: "/profile-details/security" },
-      { name: "Notifications", href: "/profile-details/notifications" },
-    ],
+    subItems: [{ name: "Profile", href: "/profile-details" }],
   },
   {
     name: "Banking",
     href: "/banking",
-    subItems: [
-      { name: "Accounts", href: "/banking/accounts" },
-      { name: "Transactions", href: "/banking/transactions" },
-      { name: "Cards", href: "/banking/cards" },
-    ],
+    subItems: [{ name: "Accounts", href: "/banking/accounts" }],
   },
   {
     name: "Business",
