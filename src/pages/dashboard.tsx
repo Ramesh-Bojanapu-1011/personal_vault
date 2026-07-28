@@ -1,19 +1,25 @@
 import { useAuth } from "@/context/AuthContext";
+import { useDashboardData } from "@/hooks/useDashboardData";
 import Head from "next/head";
 import { useRouter } from "next/router";
-import React from "react";
+import { useMemo } from "react";
 import Sidebar from "../components/Sidebar";
-
-const stats = [
-  { label: "Passwords", value: 0 },
-  { label: "Documents", value: 0 },
-  { label: "Bank Accounts", value: 0 },
-];
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = React.useState("Dashboard");
   const router = useRouter();
+  const { stats, latestActivities, isLoading } = useDashboardData();
+
+  const emptyStats = useMemo(
+    () => [
+      { label: "Passwords", value: 0 },
+      { label: "Documents", value: 0 },
+      { label: "Bank Accounts", value: 0 },
+    ],
+    [],
+  );
+
+  const displayStats = isLoading ? emptyStats : stats;
 
   const handleSignOut = () => {
     localStorage.removeItem("token");
@@ -81,7 +87,7 @@ export default function Dashboard() {
                     Welcome back
                   </p>
                   <h1 className="mt-3 text-4xl font-extrabold text-white sm:text-5xl">
-                    Welcome, Ramesh
+                    Welcome, {user?.fullName || "Vault User"}
                   </h1>
                   <p className="mt-4 max-w-2xl text-slate-300">
                     Your secure vault is ready. Manage passwords, documents,
@@ -98,7 +104,7 @@ export default function Dashboard() {
               </div>
 
               <div className="grid gap-5 sm:grid-cols-3">
-                {stats.map((item) => (
+                {displayStats.map((item) => (
                   <div
                     key={item.label}
                     className="rounded-[28px] border border-white/10 bg-slate-950/80 p-6 text-center shadow-[0_20px_40px_rgba(15,23,42,0.18)]"
@@ -119,14 +125,40 @@ export default function Dashboard() {
                     Latest activity
                   </p>
                   <div className="mt-6 space-y-4 text-sm text-slate-300">
-                    <div className="rounded-3xl bg-white/5 p-4">
-                      <p className="font-semibold text-white">
-                        No recent activity yet
-                      </p>
-                      <p className="mt-1 text-slate-400">
-                        Add your first secure item to begin tracking updates.
-                      </p>
-                    </div>
+                    {latestActivities.length === 0 ? (
+                      <div className="rounded-3xl bg-white/5 p-4">
+                        <p className="font-semibold text-white">
+                          No recent activity yet
+                        </p>
+                        <p className="mt-1 text-slate-400">
+                          Add your first secure item to begin tracking updates.
+                        </p>
+                      </div>
+                    ) : (
+                      latestActivities.map((activity) => (
+                        <div
+                          key={activity.id}
+                          className="rounded-3xl bg-white/5 p-4"
+                        >
+                          <div className="flex items-center justify-between gap-4">
+                            <span className="rounded-full bg-slate-900/80 px-3 py-1 text-xs uppercase tracking-[0.35em] text-slate-400">
+                              {activity.source}
+                            </span>
+                            <span className="text-xs text-slate-500">
+                              {new Date(
+                                activity.createdAt,
+                              ).toLocaleDateString()}
+                            </span>
+                          </div>
+                          <p className="mt-3 font-semibold text-white">
+                            {activity.title}
+                          </p>
+                          <p className="mt-1 text-slate-400">
+                            {activity.subtitle}
+                          </p>
+                        </div>
+                      ))
+                    )}
                   </div>
                 </div>
                 <div className="rounded-[28px] border border-white/10 bg-slate-950/80 p-6">
@@ -134,13 +166,25 @@ export default function Dashboard() {
                     Quick actions
                   </p>
                   <div className="mt-6 grid gap-3 text-sm">
-                    <button className="rounded-3xl bg-slate-900/80 px-4 py-3 text-left transition hover:bg-white/10">
+                    <button
+                      type="button"
+                      onClick={() => router.push("/passwords-manager")}
+                      className="rounded-3xl bg-slate-900/80 px-4 py-3 text-left transition hover:bg-white/10"
+                    >
                       Add password entry
                     </button>
-                    <button className="rounded-3xl bg-slate-900/80 px-4 py-3 text-left transition hover:bg-white/10">
+                    <button
+                      type="button"
+                      onClick={() => router.push("/documents/ids")}
+                      className="rounded-3xl bg-slate-900/80 px-4 py-3 text-left transition hover:bg-white/10"
+                    >
                       Upload document
                     </button>
-                    <button className="rounded-3xl bg-slate-900/80 px-4 py-3 text-left transition hover:bg-white/10">
+                    <button
+                      type="button"
+                      onClick={() => router.push("/banking/accounts")}
+                      className="rounded-3xl bg-slate-900/80 px-4 py-3 text-left transition hover:bg-white/10"
+                    >
                       Add bank detail
                     </button>
                   </div>
